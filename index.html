@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ABCs of Finance Game</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for the game */
+        body {
+            font-family: "Inter", sans-serif;
+            background-color: #e0f2fe; /* Default light blue background */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            background-size: cover; /* Ensure background image covers the whole area */
+            background-position: center; /* Center the background image */
+            background-repeat: no-repeat; /* Do not repeat the image */
+            transition: background-image 0.5s ease-in-out; /* Smooth transition for background changes */
+        }
+
+        .game-container {
+            background-color: #ffffff;
+            border-radius: 25px; /* Even more rounded corners */
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15); /* Slightly stronger shadow */
+            padding: 35px;
+            max-width: 650px; /* Slightly wider */
+            width: 100%;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 25px; /* Increased spacing */
+            border: 5px solid #60a5fa; /* Medium blue border */
+            position: relative; /* For z-index to stay above background */
+            z-index: 10; /* Ensure content is above background */
+        }
+
+        .game-title {
+            color: #1d4ed8; /* Dark blue */
+            font-size: 2.8rem; /* Larger title */
+            font-weight: 800; /* Extra bold */
+            margin-bottom: 15px;
+            text-shadow: 3px 3px 5px rgba(0, 0, 0, 0.1);
+            letter-spacing: -0.05em; /* Slightly tighter letter spacing */
+        }
+
+        .letter-display {
+            font-size: 6rem; /* Much larger letter */
+            font-weight: 900; /* Black font weight */
+            color: #fb923c; /* Vibrant orange for the letter */
+            margin-bottom: 5px;
+            line-height: 1;
+            text-shadow: 4px 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .term-display {
+            font-size: 2.5rem; /* Larger term */
+            font-weight: bold;
+            color: #22c55e; /* Vibrant green */
+            margin-bottom: 20px;
+        }
+
+        .definition-text {
+            font-size: 1.2rem; /* Slightly larger definition text */
+            color: #4b5563; /* Gray */
+            margin-bottom: 25px;
+            line-height: 1.7;
+            display: flex; /* For aligning text and button */
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .question-text {
+            font-size: 1.3rem; /* Larger question text */
+            font-weight: 700; /* Bolder */
+            color: #374151; /* Darker gray */
+            margin-top: 25px;
+            margin-bottom: 20px;
+            display: flex; /* For aligning text and button */
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .listen-button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.5rem; /* Icon size */
+            color: #3b82f6; /* Blue color for the speaker icon */
+            transition: transform 0.2s ease-in-out;
+            padding: 5px;
+            border-radius: 50%;
+        }
+
+        .listen-button:hover {
+            transform: scale(1.1);
+            background-color: #dbeafe; /* Light blue hover */
+        }
+
+        .listen-button:disabled {
+            color: #d1d5db;
+            cursor: not-allowed;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px; /* Increased gap between options */
+            margin-bottom: 30px;
+        }
+
+        .option-button {
+            background-color: #dcfce7; /* Very light green */
+            color: #16a34a; /* Darker green */
+            padding: 16px 25px; /* Larger padding */
+            border-radius: 15px; /* More rounded */
+            font-size: 1.15rem; /* Larger font */
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease-in-out; /* Smoother transition */
+            border: 3px solid #4ade80; /* Lighter green border */
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1); /* More pronounced shadow */
+        }
+
+        .option-button:hover:not(.disabled):not(.correct):not(.incorrect) {
+            background-color: #bbf7d0; /* Slightly darker light green on hover */
+            transform: translateY(-3px) scale(1.02); /* Pop effect */
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .option-button.correct {
+            background-color: #a7f3d0; /* Medium light green */
+            border-color: #10b981; /* Emerald green */
+            color: #065f46; /* Even darker green */
+            box-shadow: 0 6px 12px rgba(167, 243, 208, 0.4);
+            pointer-events: none;
+        }
+
+        .option-button.incorrect {
+            background-color: #ffedd5; /* Very light orange */
+            border-color: #f97316; /* Vibrant orange */
+            color: #ea580c; /* Darker orange */
+            box-shadow: 0 6px 12px rgba(255, 237, 213, 0.4);
+            pointer-events: none;
+        }
+
+        .option-button.disabled {
+            opacity: 0.6; /* Slightly more opaque when disabled */
+            cursor: not-allowed;
+            filter: grayscale(20%); /* Slightly desaturate */
+        }
+
+        .feedback-message {
+            font-size: 1.25rem; /* Larger feedback message */
+            font-weight: 700;
+            margin-top: 20px;
+            min-height: 30px; /* More space for message */
+        }
+
+        .feedback-message.correct-feedback {
+            color: #10b981; /* Emerald green */
+        }
+
+        .feedback-message.incorrect-feedback {
+            color: #f97316; /* Vibrant orange */
+        }
+
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px; /* Increased gap */
+            margin-top: 30px;
+        }
+
+        .nav-button {
+            flex: 1;
+            background-color: #3b82f6; /* Vibrant blue */
+            color: white;
+            padding: 15px 25px; /* Larger padding */
+            border-radius: 12px; /* Rounded */
+            font-size: 1.15rem; /* Larger font */
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out, transform 0.1s ease-in-out, box-shadow 0.2s ease-in-out;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.15);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px; /* Space for icon/arrow */
+        }
+
+        .nav-button:hover:not(:disabled) {
+            background-color: #2563eb; /* Darker blue on hover */
+            transform: translateY(-2px);
+            box-shadow: 0 7px 14px rgba(0, 0, 0, 0.2);
+        }
+
+        .nav-button:disabled {
+            background-color: #d1d5db; /* Light gray for disabled */
+            color: #6b7280;
+            cursor: not-allowed;
+            opacity: 0.7;
+            box-shadow: none;
+        }
+
+        .loading-spinner {
+            border: 4px solid #f3f3f3; /* Light grey */
+            border-top: 4px solid #3b82f6; /* Blue */
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            vertical-align: middle;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Homepage specific styles */
+        .homepage-container {
+            background-color: #ffffff;
+            border-radius: 25px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            border: 5px solid #60a5fa; /* Medium blue border */
+        }
+
+        .homepage-title {
+            color: #1d4ed8; /* Dark blue */
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .mode-button {
+            background-color: #3b82f6; /* Vibrant blue */
+            color: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            font-size: 1.4rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out, transform 0.1s ease-in-out, box-shadow 0.2s ease-in-out;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.15);
+            border: none;
+            width: 100%;
+        }
+
+        .mode-button:hover {
+            background-color: #2563eb; /* Darker blue */
+            transform: translateY(-2px);
+            box-shadow: 0 7px 14px rgba(0, 0, 0, 0.2);
+        }
+
+        .back-home-button {
+            background-color: #fed7aa; /* Soft orange */
+            color: #c2410c; /* Darker orange */
+            margin-top: 20px;
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out, transform 0.1s ease-in-out;
+            border: 2px solid #f97316; /* Vibrant orange border */
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .back-home-button:hover {
+            background-color: #fdb98b; /* Slightly darker soft orange */
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 640px) {
+            .game-container, .homepage-container {
+                padding: 25px;
+                margin: 15px;
+                border-radius: 20px;
+            }
+            .game-title, .homepage-title {
+                font-size: 2.2rem;
+            }
+            .letter-display {
+                font-size: 5rem;
+            }
+            .term-display {
+                font-size: 2rem;
+            }
+            .definition-text, .question-text, .option-button, .feedback-message, .nav-button, .mode-button, .back-home-button {
+                font-size: 1rem;
+            }
+            .option-button, .mode-button {
+                padding: 15px 20px;
+            }
+            .nav-button {
+                padding: 12px 20px;
+            }
+            .navigation-buttons {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Homepage Section -->
+    <div id="homepage" class="homepage-container">
+        <h1 class="homepage-title">Welcome to the ABCs of Finance!</h1>
+        <p class="text-lg text-gray-700">Choose your adventure:</p>
+        <button id="mode4-7Btn" class="mode-button">
+            Play for Ages 4-7
+        </button>
+        <button id="mode8-12Btn" class="mode-button">
+            Play for Ages 8-12
+        </button>
+    </div>
+
+    <!-- Game Section (initially hidden) -->
+    <div id="gameSection" class="game-container hidden">
+        <h1 class="game-title">✨ ABCs of Finance Game ✨</h1>
+
+        <div class="letter-display" id="letterDisplay">A</div>
+        <div class="term-display" id="termDisplay">Assets</div>
+        <p class="definition-text" id="definitionText">
+            <span>Things you own that have value, like toys, a house, or money in your piggy bank.</span>
+            <button class="listen-button" id="listenDefinitionBtn" aria-label="Listen to definition">🔊</button>
+        </p>
+
+        <div id="quizSection">
+            <p class="question-text" id="questionText">
+                <span>What is an Asset?</span>
+                <button class="listen-button" id="listenQuestionBtn" aria-label="Listen to question">🔊</button>
+            </p>
+            <div class="options-container" id="optionsContainer">
+                <!-- Options will be dynamically loaded here -->
+            </div>
+            <div class="feedback-message" id="feedbackMessage"></div>
+        </div>
+
+        <div class="navigation-buttons">
+            <button id="prevBtn" class="nav-button" disabled>
+                <span>&larr;</span> Previous
+            </button>
+            <button id="nextBtn" class="nav-button">
+                Next <span>&rarr;</span>
+            </button>
+        </div>
+        <button id="backHomeBtn" class="back-home-button">Back to Home</button>
+    </div>
+
+    <script>
+        // Helper function to convert base64 to ArrayBuffer
+        function base64ToArrayBuffer(base64) {
+            const binaryString = window.atob(base64);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return bytes.buffer;
+        }
+
+        // Helper function to convert PCM data to WAV Blob
+        function pcmToWav(pcmData, sampleRate) {
+            const numChannels = 1;
+            const bytesPerSample = 2; // 16-bit PCM
+            const blockAlign = numChannels * bytesPerSample;
+            const byteRate = sampleRate * blockAlign;
+
+            const wavHeader = new ArrayBuffer(44);
+            const view = new DataView(wavHeader);
+
+            // RIFF chunk descriptor
+            writeString(view, 0, 'RIFF');
+            view.setUint32(4, 36 + pcmData.byteLength, true); // ChunkSize
+            writeString(view, 8, 'WAVE');
+
+            // FMT sub-chunk
+            writeString(view, 12, 'fmt ');
+            view.setUint32(16, 16, true); // Subchunk1Size (16 for PCM)
+            view.setUint16(20, 1, true); // AudioFormat (1 for PCM)
+            view.setUint16(22, numChannels, true); // NumChannels
+            view.setUint32(24, sampleRate, true); // SampleRate
+            view.setUint32(28, byteRate, true); // ByteRate
+            view.setUint16(32, blockAlign, true); // BlockAlign
+            view.setUint16(34, 16, true); // BitsPerSample
+
+            // DATA sub-chunk
+            writeString(view, 36, 'data');
+            view.setUint32(40, pcmData.byteLength, true); // Subchunk2Size
+
+            const combined = new Uint8Array(wavHeader.byteLength + pcmData.byteLength);
+            combined.set(new Uint8Array(wavHeader), 0);
+            combined.set(new Uint8Array(pcmData.buffer), wavHeader.byteLength);
+
+            return new Blob([combined], { type: 'audio/wav' });
+        }
+
+        function writeString(view, offset, string) {
+            for (let i = 0; i < string.length; i++) {
+                view.setUint8(offset + i, string.charCodeAt(i));
+            }
+        }
+
+        // Function to play text using TTS API
+        async function playText(text, buttonElement) {
+            buttonElement.disabled = true;
+            const originalContent = buttonElement.innerHTML;
+            buttonElement.innerHTML = '<span class="loading-spinner"></span>'; // Show spinner
+
+            let chatHistory = [];
+            chatHistory.push({ role: "user", parts: [{ text: text }] });
+            const payload = {
+                contents: chatHistory,
+                generationConfig: {
+                    responseModalities: ["AUDIO"],
+                    speechConfig: {
+                        voiceConfig: {
+                            prebuiltVoiceConfig: { voiceName: "Puck" } // A good, upbeat voice for kids
+                        }
+                    }
+                },
+                model: "gemini-2.5-flash-preview-tts"
+            };
+
+            const apiKey = ""; // Canvas will automatically provide this
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+
+            let audio = null;
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+
+                const part = result?.candidates?.[0]?.content?.parts?.[0];
+                const audioData = part?.inlineData?.data;
+                const mimeType = part?.inlineData?.mimeType;
+
+                if (audioData && mimeType && mimeType.startsWith("audio/L16")) {
+                    const sampleRateMatch = mimeType.match(/rate=(\d+)/);
+                    const sampleRate = sampleRateMatch ? parseInt(sampleRateMatch[1], 10) : 16000; // Default to 16000 if not found
+
+                    const pcmData = base64ToArrayBuffer(audioData);
+                    const pcm16 = new Int16Array(pcmData); // API returns signed PCM16
+                    const wavBlob = pcmToWav(pcm16, sampleRate);
+                    const audioUrl = URL.createObjectURL(wavBlob);
+
+                    audio = new Audio(audioUrl);
+                    audio.play();
+
+                    audio.onended = () => {
+                        buttonElement.disabled = false;
+                        buttonElement.innerHTML = originalContent; // Restore button text
+                        URL.revokeObjectURL(audioUrl); // Clean up
+                    };
+                } else {
+                    console.error("TTS API response error or unexpected format:", result);
+                    buttonElement.disabled = false;
+                    buttonElement.innerHTML = originalContent;
+                }
+            } catch (error) {
+                console.error("Error fetching TTS audio:", error);
+                buttonElement.disabled = false;
+                buttonElement.innerHTML = originalContent;
+            }
+        }
+
+        // Function to set background image
+        function setBackground(imageUrl) {
+            document.body.style.backgroundImage = `url('${imageUrl}')`;
+        }
+
+        // --- Game Content Data ---
+
+        // Concepts for Ages 4-7 (Original full A-Z content)
+        const financeConcepts4_7 = [
+            {
+                letter: "A",
+                term: "Assets",
+                definition: "Things you own that have value, like toys, a house, or money in your piggy bank.",
+                question: "What is an Asset?",
+                options: [
+                    "Something you owe",
+                    "Something you own that has value",
+                    "Money you spend"
+                ],
+                answer: "Something you own that has value",
+                imageUrl: "https://placehold.co/1200x800/87CEEB/FFFFFF?text=A+for+Assets"
+            },
+            {
+                letter: "B",
+                term: "Bank",
+                definition: "A safe place where you can keep your money and sometimes earn a little extra.",
+                question: "Why do people put money in a Bank?",
+                options: [
+                    "To hide it from friends",
+                    "To keep it safe and maybe earn interest",
+                    "To spend it all at once"
+                ],
+                answer: "To keep it safe and maybe earn interest",
+                imageUrl: "https://placehold.co/1200x800/ADD8E6/000000?text=B+for+Bank"
+            },
+            {
+                letter: "C",
+                term: "Credit",
+                definition: "Borrowing money with a promise to pay it back later, usually with a little extra called interest.",
+                question: "What is Credit?",
+                options: [
+                    "Giving money away",
+                    "Borrowing money you promise to pay back",
+                    "Saving money in a bank"
+                ],
+                answer: "Borrowing money you promise to pay back",
+                imageUrl: "https://placehold.co/1200x800/90EE90/000000?text=C+for+Credit"
+            },
+            {
+                letter: "D",
+                term: "Deposit",
+                definition: "When you put money into your bank account.",
+                question: "What do you do when you 'Deposit' money?",
+                options: [
+                    "Take money out",
+                    "Put money in",
+                    "Spend money"
+                ],
+                answer: "Put money in",
+                imageUrl: "https://placehold.co/1200x800/FFD700/000000?text=D+for+Deposit"
+            },
+            {
+                letter: "E",
+                term: "Expense",
+                definition: "Money you spend on things you need or want, like food, clothes, or toys.",
+                question: "What is an 'Expense'?",
+                options: [
+                    "Money you earn",
+                    "Money you save",
+                    "Money you spend"
+                ],
+                answer: "Money you spend",
+                imageUrl: "https://placehold.co/1200x800/FFA07A/000000?text=E+for+Expense"
+            },
+            {
+                letter: "F",
+                term: "Finances",
+                definition: "All about how you handle your money, including earning, saving, and spending.",
+                question: "What are your 'Finances' about?",
+                options: [
+                    "Only how much money you have",
+                    "How you earn, save, and spend your money",
+                    "Just buying things"
+                ],
+                answer: "How you earn, save, and spend your money",
+                imageUrl: "https://placehold.co/1200x800/8A2BE2/FFFFFF?text=F+for+Finances"
+            },
+            {
+                letter: "G",
+                term: "Gross Income",
+                definition: "All the money you earn before any deductions, like taxes, are taken out.",
+                question: "What is 'Gross Income'?",
+                options: [
+                    "Money after taxes",
+                    "All money earned before taxes",
+                    "Money you spend"
+                ],
+                answer: "All money earned before taxes",
+                imageUrl: "https://placehold.co/1200x800/DAA520/FFFFFF?text=G+for+Gross+Income"
+            },
+            {
+                letter: "H",
+                term: "Home",
+                definition: "A place where you live, which can be an important asset or a significant expense.",
+                question: "Why is a 'Home' important in finance?",
+                options: [
+                    "It's always free",
+                    "It can be an asset or an expense",
+                    "It's only for sleeping"
+                ],
+                answer: "It can be an asset or an expense",
+                imageUrl: "https://placehold.co/1200x800/F08080/FFFFFF?text=H+for+Home"
+            },
+            {
+                letter: "I",
+                term: "Income",
+                definition: "Any money you receive, whether from a job, gifts, or allowances.",
+                question: "What is 'Income'?",
+                options: [
+                    "Money you give away",
+                    "Money you receive",
+                    "Money you borrow"
+                ],
+                answer: "Money you receive",
+                imageUrl: "https://placehold.co/1200x800/4682B4/FFFFFF?text=I+for+Income"
+            },
+            {
+                letter: "J",
+                term: "Job",
+                definition: "Work you do to earn money, like babysitting, mowing lawns, or working in a store.",
+                question: "What is the main purpose of a 'Job'?",
+                options: [
+                    "To play games all day",
+                    "To earn money",
+                    "To make friends"
+                ],
+                answer: "To earn money",
+                imageUrl: "https://placehold.co/1200x800/5F9EA0/FFFFFF?text=J+for+Job"
+            },
+            {
+                letter: "K",
+                term: "Knowledge",
+                definition: "Understanding how money works is important because it helps you make smart choices.",
+                question: "Why is 'Financial Knowledge' important?",
+                options: [
+                    "It helps you spend more money",
+                    "It helps you make smart money choices",
+                    "It helps you count faster"
+                ],
+                answer: "It helps you make smart money choices",
+                imageUrl: "https://placehold.co/1200x800/6B8E23/FFFFFF?text=K+for+Knowledge"
+            },
+            {
+                letter: "L",
+                term: "Loan",
+                definition: "Money that someone lends you, and you promise to pay it back, usually with interest.",
+                question: "What is a 'Loan'?",
+                options: [
+                    "Money you give away",
+                    "Money you borrow and promise to repay",
+                    "Money you save"
+                ],
+                answer: "Money you borrow and promise to repay",
+                imageUrl: "https://placehold.co/1200x800/CD5C5C/FFFFFF?text=L+for+Loan"
+            },
+            {
+                letter: "M",
+                term: "Mortgage",
+                definition: "A special type of loan used to buy a house or property.",
+                question: "What is a 'Mortgage' used for?",
+                options: [
+                    "Buying toys",
+                    "Buying food",
+                    "Buying a house"
+                ],
+                answer: "Buying a house",
+                imageUrl: "https://placehold.co/1200x800/8B4513/FFFFFF?text=M+for+Mortgage"
+            },
+            {
+                letter: "N",
+                term: "Net Income",
+                definition: "The money you actually get to take home after all deductions, like taxes, are taken out of your gross income.",
+                question: "What is 'Net Income'?",
+                options: [
+                    "Money before taxes",
+                    "Money you owe",
+                    "Money you take home after taxes"
+                ],
+                answer: "Money you take home after taxes",
+                imageUrl: "https://placehold.co/1200x800/48D1CC/000000?text=N+for+Net+Income"
+            },
+            {
+                letter: "O",
+                term: "Occupation",
+                definition: "The job or profession you have that helps you earn money.",
+                question: "What is an 'Occupation'?",
+                options: [
+                    "A type of game",
+                    "The job you do to earn money",
+                    "A place you visit"
+                ],
+                answer: "The job you do to earn money",
+                imageUrl: "https://placehold.co/1200x800/6A5ACD/FFFFFF?text=O+for+Occupation"
+            },
+            {
+                letter: "P",
+                term: "Profit",
+                definition: "The money left over after you sell something and pay for all the costs of making or getting it.",
+                question: "What is 'Profit'?",
+                options: [
+                    "Money you spend",
+                    "Money you lose",
+                    "Money left after costs are paid"
+                ],
+                answer: "Money left after costs are paid",
+                imageUrl: "https://placehold.co/1200x800/FFDAB9/000000?text=P+for+Profit"
+            },
+            {
+                letter: "Q",
+                term: "Qualifying",
+                definition: "Meeting the requirements to get a loan or a job.",
+                question: "What does 'Qualifying' mean for a loan?",
+                options: [
+                    "Not being able to get it",
+                    "Meeting the rules to get it",
+                    "Asking for more money"
+                ],
+                answer: "Meeting the rules to get it",
+                imageUrl: "https://placehold.co/1200x800/98FB98/000000?text=Q+for+Qualifying"
+            },
+            {
+                letter: "R",
+                term: "Rent",
+                definition: "Money you pay regularly to live in someone else's property, like an apartment or house.",
+                question: "What is 'Rent'?",
+                options: [
+                    "Money you earn",
+                    "Money you pay to live in a property",
+                    "Money you save"
+                ],
+                answer: "Money you pay to live in a property",
+                imageUrl: "https://placehold.co/1200x800/DDA0DD/000000?text=R+for+Rent"
+            },
+            {
+                letter: "S",
+                term: "Savings",
+                definition: "Money you set aside for future use, like for a big toy, college, or emergencies.",
+                question: "Why do people have 'Savings'?",
+                options: [
+                    "To spend it all quickly",
+                    "To use it for future needs or goals",
+                    "To give it all away"
+                ],
+                answer: "To use it for future needs or goals",
+                imageUrl: "https://placehold.co/1200x800/87CEFA/000000?text=S+for+Savings"
+            },
+            {
+                letter: "T",
+                term: "Taxes",
+                definition: "Money that people and businesses pay to the government to help fund public services like schools, roads, and parks.",
+                question: "What are 'Taxes' used for?",
+                options: [
+                    "Buying private jets",
+                    "Funding public services",
+                    "Giving money to rich people"
+                ],
+                answer: "Funding public services",
+                imageUrl: "https://placehold.co/1200x800/B0E0E6/000000?text=T+for+Taxes"
+            },
+            {
+                letter: "U",
+                term: "Unemployed",
+                definition: "When someone who wants to work does not have a job.",
+                question: "What does it mean to be 'Unemployed'?",
+                options: [
+                    "Having many jobs",
+                    "Having no job but wanting one",
+                    "Working from home"
+                ],
+                answer: "Having no job but wanting one",
+                imageUrl: "https://placehold.co/1200x800/A9A9A9/FFFFFF?text=U+for+Unemployed"
+            },
+            {
+                letter: "V",
+                term: "Value",
+                definition: "How much something is worth, either in money or importance.",
+                question: "What does 'Value' mean in finance?",
+                options: [
+                    "How colorful something is",
+                    "How much something is worth",
+                    "How old something is"
+                ],
+                answer: "How much something is worth",
+                imageUrl: "https://placehold.co/1200x800/FFD700/000000?text=V+for+Value"
+            },
+            {
+                letter: "W",
+                term: "Wealth",
+                definition: "Having a lot of valuable possessions or money.",
+                question: "What is 'Wealth'?",
+                options: [
+                    "Having no money",
+                    "Having many valuable things or money",
+                    "Only having one toy"
+                ],
+                answer: "Having many valuable things or money",
+                imageUrl: "https://placehold.co/1200x800/DAA520/FFFFFF?text=W+for+Wealth"
+            },
+            {
+                letter: "Y",
+                term: "Yield",
+                definition: "The amount of money you earn from an investment, like from savings or stocks.",
+                question: "What is 'Yield' related to?",
+                options: [
+                    "How much you spend",
+                    "How much you earn from an investment",
+                    "How much debt you have"
+                ],
+                answer: "How much you earn from an investment",
+                imageUrl: "https://placehold.co/1200x800/F0E68C/000000?text=Y+for+Yield"
+            },
+            {
+                letter: "Z",
+                term: "Zero Debt",
+                definition: "Having no money owed to anyone else.",
+                question: "What does 'Zero Debt' mean?",
+                options: [
+                    "Owing a lot of money",
+                    "Owing no money at all",
+                    "Having lots of assets"
+                ],
+                answer: "Owing no money at all",
+                imageUrl: "https://placehold.co/1200x800/B0C4DE/000000?text=Z+for+Zero+Debt"
+            }
+        ];
+
+        // Concepts for Ages 8-12 (More complex version of the same A-Z concepts)
+        const financeConcepts8_12 = [
+            {
+                letter: "A",
+                term: "Assets",
+                definition: "An asset is anything of economic value owned by an individual or corporation, expected to provide a future benefit. It can be tangible, like property, or intangible, like intellectual property.",
+                question: "Which of the following would be considered an intangible asset?",
+                options: [
+                    "A house",
+                    "A patent for an invention",
+                    "A car",
+                    "Cash in a bank account"
+                ],
+                answer: "A patent for an invention",
+                imageUrl: "https://placehold.co/1200x800/4682B4/FFFFFF?text=A+for+Assets+Advanced"
+            },
+            {
+                letter: "B",
+                term: "Bank",
+                definition: "A bank is a financial institution that accepts deposits from the public and creates credit. They also facilitate various financial services like loans, savings accounts, and payment processing.",
+                question: "Beyond just keeping money safe, what is a key service banks provide to the economy?",
+                options: [
+                    "They sell toys",
+                    "They lend money to people and businesses",
+                    "They print new money",
+                    "They organize parties"
+                ],
+                answer: "They lend money to people and businesses",
+                imageUrl: "https://placehold.co/1200x800/6A5ACD/FFFFFF?text=B+for+Bank+Advanced"
+            },
+            {
+                letter: "C",
+                term: "Credit",
+                definition: "Credit is the ability of a customer to obtain goods or services before payment, based on the trust that payment will be made in the future. It involves borrowing funds with the obligation to repay, often with interest, over a specified period.",
+                question: "When you use credit, what is the primary expectation from the lender?",
+                options: [
+                    "That you will keep the money forever",
+                    "That you will pay back the borrowed amount plus any agreed-upon interest",
+                    "That you will buy them a gift",
+                    "That you will never borrow again"
+                ],
+                answer: "That you will pay back the borrowed amount plus any agreed-upon interest",
+                imageUrl: "https://placehold.co/1200x800/3CB371/FFFFFF?text=C+for+Credit+Advanced"
+            },
+            {
+                letter: "D",
+                term: "Deposit",
+                definition: "A deposit refers to placing money into a financial account, such as a bank account, for safekeeping or investment. This action increases the balance of the account.",
+                question: "If you receive money for your birthday and put it into your savings account, what financial action have you performed?",
+                options: [
+                    "A withdrawal",
+                    "An expense",
+                    "A deposit",
+                    "A loan"
+                ],
+                answer: "A deposit",
+                imageUrl: "https://placehold.co/1200x800/FF8C00/FFFFFF?text=D+for+Deposit+Advanced"
+            },
+            {
+                letter: "E",
+                term: "Expense",
+                definition: "An expense is the cost of operations that a company incurs to generate revenue. In personal finance, it's money spent on needs, wants, or debts.",
+                question: "Which of these is most likely to be a variable expense for a household?",
+                options: [
+                    "Monthly rent",
+                    "Car insurance premium",
+                    "Grocery bill",
+                    "Mortgage payment"
+                ],
+                answer: "Grocery bill",
+                imageUrl: "https://placehold.co/1200x800/DC143C/FFFFFF?text=E+for+Expense+Advanced"
+            },
+            {
+                letter: "F",
+                term: "Finances",
+                definition: "Finances encompass the management of money, credit, and investments for individuals, businesses, or governments. It involves decisions about spending, saving, and borrowing.",
+                question: "Effective personal finance management primarily involves:",
+                options: [
+                    "Spending all money immediately",
+                    "Ignoring bills and debts",
+                    "Making informed decisions about earning, spending, and saving money",
+                    "Only earning money without spending"
+                ],
+                answer: "Making informed decisions about earning, spending, and saving money",
+                imageUrl: "https://placehold.co/1200x800/4169E1/FFFFFF?text=F+for+Finances+Advanced"
+            },
+            {
+                letter: "G",
+                term: "Gross Income",
+                definition: "Gross income is the total amount of money earned from all sources before any deductions, such as taxes, insurance premiums, or retirement contributions, are subtracted.",
+                question: "If your hourly wage is $10 and you work 20 hours, what is your gross income before any deductions?",
+                options: [
+                    "$10",
+                    "$20",
+                    "$100",
+                    "$200"
+                ],
+                answer: "$200",
+                imageUrl: "https://placehold.co/1200x800/DAA520/FFFFFF?text=G+for+Gross+Income+Advanced"
+            },
+            {
+                letter: "H",
+                term: "Home",
+                definition: "In financial terms, a home often represents a significant asset for an individual or family, though it also incurs ongoing expenses like mortgage payments, property taxes, and maintenance.",
+                question: "Owning a home can be considered both an asset and a source of expenses. Which of these is typically an ongoing expense associated with homeownership?",
+                options: [
+                    "The initial down payment",
+                    "Property taxes",
+                    "The sale price of the house",
+                    "The appreciation in its value"
+                ],
+                answer: "Property taxes",
+                imageUrl: "https://placehold.co/1200x800/B22222/FFFFFF?text=H+for+Home+Advanced"
+            },
+            {
+                letter: "I",
+                term: "Income",
+                definition: "Income is money received, especially on a regular basis, for work or through investments. It's the flow of money into an individual's or household's possession.",
+                question: "Which of the following would NOT typically be considered a form of income?",
+                options: [
+                    "Your weekly allowance",
+                    "Money earned from a summer job",
+                    "A bill you need to pay for electricity",
+                    "Dividends from a stock investment"
+                ],
+                answer: "A bill you need to pay for electricity",
+                imageUrl: "https://placehold.co/1200x800/4682B4/FFFFFF?text=I+for+Income+Advanced"
+            },
+            {
+                letter: "J",
+                term: "Job",
+                definition: "A job is a paid position of regular employment, undertaken for a salary or wage. It's a primary means by which individuals earn income to support themselves and their families.",
+                question: "Beyond earning money, what is another common benefit of having a job?",
+                options: [
+                    "It guarantees you a free car",
+                    "It provides opportunities to learn new skills and gain experience",
+                    "It means you never have to pay taxes",
+                    "It allows you to sleep all day"
+                ],
+                answer: "It provides opportunities to learn new skills and gain experience",
+                imageUrl: "https://placehold.co/1200x800/5F9EA0/FFFFFF?text=J+for+Job+Advanced"
+            },
+            {
+                letter: "K",
+                term: "Knowledge (Financial)",
+                definition: "Financial knowledge refers to the understanding of financial concepts, products, and risks. It empowers individuals to make informed decisions about managing their money effectively.",
+                question: "Why is having strong financial knowledge important for making smart decisions?",
+                options: [
+                    "It allows you to ignore your budget",
+                    "It helps you understand complex financial products and avoid mistakes",
+                    "It means you will never lose money",
+                    "It lets you spend money without consequences"
+                ],
+                answer: "It helps you understand complex financial products and avoid mistakes",
+                imageUrl: "https://placehold.co/1200x800/6B8E23/FFFFFF?text=K+for+Knowledge+Advanced"
+            },
+            {
+                letter: "L",
+                term: "Loan",
+                definition: "A loan is a sum of money that one or more individuals or organizations borrow from others, with the agreement to pay it back over time, typically with interest.",
+                question: "What is the main difference between a gift and a loan?",
+                options: [
+                    "A gift is always larger than a loan",
+                    "A gift must be repaid, while a loan does not",
+                    "A loan must be repaid, often with interest, while a gift does not",
+                    "Only banks can give loans, but anyone can give a gift"
+                ],
+                answer: "A loan must be repaid, often with interest, while a gift does not",
+                imageUrl: "https://placehold.co/1200x800/CD5C5C/FFFFFF?text=L+for+Loan+Advanced"
+            },
+            {
+                letter: "M",
+                term: "Mortgage",
+                definition: "A mortgage is a type of loan specifically used to purchase real estate, such as a house. The property itself serves as collateral for the loan.",
+                question: "If someone takes out a mortgage, what are they most likely trying to buy?",
+                options: [
+                    "A new car",
+                    "A college education",
+                    "A house",
+                    "A vacation"
+                ],
+                answer: "A house",
+                imageUrl: "https://placehold.co/1200x800/8B4513/FFFFFF?text=M+for+Mortgage+Advanced"
+            },
+            {
+                letter: "N",
+                term: "Net Income",
+                definition: "Net income is the amount of money an individual or company has left after subtracting all deductions and expenses from their gross income. It's often referred to as 'take-home pay'.",
+                question: "If your gross income is $500, and $100 is deducted for taxes and other fees, what is your net income?",
+                options: [
+                    "$500",
+                    "$100",
+                    "$400",
+                    "$600"
+                ],
+                answer: "$400",
+                imageUrl: "https://placehold.co/1200x800/48D1CC/000000?text=N+for+Net+Income+Advanced"
+            },
+            {
+                letter: "O",
+                term: "Occupation",
+                definition: "An occupation is a person's regular work or profession, especially one for which they are paid. It defines a person's role in the workforce and their primary source of earned income.",
+                question: "Which of these best describes an 'occupation'?",
+                options: [
+                    "A hobby you do for fun",
+                    "A paid job or profession you regularly perform",
+                    "A type of vacation",
+                    "A dream you have for the future"
+                ],
+                answer: "A paid job or profession you regularly perform",
+                imageUrl: "https://placehold.co/1200x800/6A5ACD/FFFFFF?text=O+for+Occupation+Advanced"
+            },
+            {
+                letter: "P",
+                term: "Profit",
+                definition: "Profit is the financial gain, especially the difference between the amount earned and the amount spent in buying, operating, or producing something.",
+                question: "A lemonade stand sells lemonade for $1 per cup. If the ingredients for each cup cost $0.25, what is the profit per cup?",
+                options: [
+                    "$1.00",
+                    "$0.25",
+                    "$0.75",
+                    "$1.25"
+                ],
+                answer: "$0.75",
+                imageUrl: "https://placehold.co/1200x800/FFDAB9/000000?text=P+for+Profit+Advanced"
+            },
+            {
+                letter: "Q",
+                term: "Qualifying",
+                definition: "Qualifying refers to meeting the necessary criteria or conditions to be eligible for a particular financial product, service, or opportunity, such as a loan or a scholarship.",
+                question: "To qualify for a student loan, what might a bank typically look at?",
+                options: [
+                    "Your favorite color",
+                    "Your ability to repay the loan in the future",
+                    "How many video games you own",
+                    "Your shoe size"
+                ],
+                answer: "Your ability to repay the loan in the future",
+                imageUrl: "https://placehold.co/1200x800/98FB98/000000?text=Q+for+Qualifying+Advanced"
+            },
+            {
+                letter: "R",
+                term: "Rent",
+                definition: "Rent is a payment made periodically by a tenant to a landlord in return for the use of land, a building, or property. It's a common housing expense for those who do not own their home.",
+                question: "If you live in an apartment and pay money to the owner every month, what is that payment called?",
+                options: [
+                    "Mortgage",
+                    "Salary",
+                    "Rent",
+                    "Deposit"
+                ],
+                answer: "Rent",
+                imageUrl: "https://placehold.co/1200x800/DDA0DD/000000?text=R+for+Rent+Advanced"
+            },
+            {
+                letter: "S",
+                term: "Savings",
+                definition: "Savings refers to the portion of income not spent on current consumption. It is typically set aside for future use, such as emergencies, large purchases, or investments.",
+                question: "Why is it generally recommended to have an emergency savings fund?",
+                options: [
+                    "To buy new toys every week",
+                    "To cover unexpected expenses like a sudden car repair or medical bill",
+                    "To avoid paying taxes",
+                    "To lend money to all your friends"
+                ],
+                answer: "To cover unexpected expenses like a sudden car repair or medical bill",
+                imageUrl: "https://placehold.co/1200x800/87CEFA/000000?text=S+for+Savings+Advanced"
+            },
+            {
+                letter: "T",
+                term: "Taxes",
+                definition: "Taxes are compulsory financial contributions imposed by a government on individuals or entities to fund public expenditures and services, such as infrastructure, education, and defense.",
+                question: "Which of these is a direct benefit of paying taxes?",
+                options: [
+                    "You get a personal gift from the government",
+                    "New roads and public schools are built",
+                    "Your personal bank account grows faster",
+                    "You become exempt from all future payments"
+                ],
+                answer: "New roads and public schools are built",
+                imageUrl: "https://placehold.co/1200x800/B0E0E6/000000?text=T+for+Taxes+Advanced"
+            },
+            {
+                letter: "U",
+                term: "Unemployed",
+                definition: "An individual is considered unemployed if they are without work, are available for work, and have actively sought employment during a specified recent period.",
+                question: "What is the key characteristic of someone who is considered 'unemployed'?",
+                options: [
+                    "They have a job but don't like it",
+                    "They are working part-time",
+                    "They are actively looking for a job but cannot find one",
+                    "They are retired and not working"
+                ],
+                answer: "They are actively looking for a job but cannot find one",
+                imageUrl: "https://placehold.co/1200x800/A9A9A9/FFFFFF?text=U+for+Unemployed+Advanced"
+            },
+            {
+                letter: "V",
+                term: "Value",
+                definition: "Value, in finance, refers to the monetary worth or importance of an asset, service, or investment. It can be subjective, but often relates to market demand and utility.",
+                question: "If a rare collectible toy increases greatly in price due to high demand, what has happened to its 'value'?",
+                options: [
+                    "It has decreased",
+                    "It has remained the same",
+                    "It has increased",
+                    "It has become worthless"
+                ],
+                answer: "It has increased",
+                imageUrl: "https://placehold.co/1200x800/FFD700/000000?text=V+for+Value+Advanced"
+            },
+            {
+                letter: "W",
+                term: "Wealth",
+                definition: "Wealth is the abundance of valuable financial assets or physical possessions which can be converted into a form that can be used for transactions. It represents accumulated financial resources.",
+                question: "Which of these best represents 'wealth'?",
+                options: [
+                    "Having a single paycheck",
+                    "Having a large collection of valuable assets and investments",
+                    "Only having debt",
+                    "Spending all your money as soon as you get it"
+                ],
+                answer: "Having a large collection of valuable assets and investments",
+                imageUrl: "https://placehold.co/1200x800/DAA520/FFFFFF?text=W+for+Wealth+Advanced"
+            },
+            {
+                letter: "Y",
+                term: "Yield",
+                definition: "Yield is the income return on an investment, typically expressed as an annual percentage rate. It represents the earnings an investor receives from an investment over a specific period.",
+                question: "If a savings account offers a 2% annual yield, what does that mean?",
+                options: [
+                    "You will lose 2% of your money each year",
+                    "You will earn an extra 2% on your savings each year",
+                    "Your money will double in 2 years",
+                    "You have to pay 2% in taxes"
+                ],
+                answer: "You will earn an extra 2% on your savings each year",
+                imageUrl: "https://placehold.co/1200x800/F0E68C/000000?text=Y+for+Yield+Advanced"
+            },
+            {
+                letter: "Z",
+                term: "Zero Debt",
+                definition: "Zero debt refers to a financial state where an individual or entity owes no money to any creditors. It signifies freedom from financial obligations like loans or credit card balances.",
+                question: "What is a significant benefit of achieving 'Zero Debt'?",
+                options: [
+                    "You will never have to work again",
+                    "You have more financial freedom and less stress from payments",
+                    "You can spend unlimited money",
+                    "You will automatically become rich"
+                ],
+                answer: "You have more financial freedom and less stress from payments",
+                imageUrl: "https://placehold.co/1200x800/B0C4DE/000000?text=Z+for+Zero+Debt+Advanced"
+            }
+        ];
+
+        let currentConceptIndex = 0;
+        let activeConcepts = []; // This will hold either financeConcepts4_7 or financeConcepts8_12
+
+        // Get DOM elements
+        const homepage = document.getElementById('homepage');
+        const gameSection = document.getElementById('gameSection');
+        const mode4_7Btn = document.getElementById('mode4-7Btn');
+        const mode8_12Btn = document.getElementById('mode8-12Btn');
+        const backHomeBtn = document.getElementById('backHomeBtn');
+
+        const letterDisplay = document.getElementById('letterDisplay');
+        const termDisplay = document.getElementById('termDisplay');
+        const definitionTextSpan = document.querySelector('#definitionText span');
+        const questionTextSpan = document.querySelector('#questionText span');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const feedbackMessage = document.getElementById('feedbackMessage');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const quizSection = document.getElementById('quizSection');
+        const listenDefinitionBtn = document.getElementById('listenDefinitionBtn');
+        const listenQuestionBtn = document.getElementById('listenQuestionBtn');
+
+        /**
+         * Shows the homepage and hides the game section.
+         */
+        function showHomepage() {
+            homepage.classList.remove('hidden');
+            gameSection.classList.add('hidden');
+            currentConceptIndex = 0; // Reset index when returning to home
+            document.body.style.backgroundImage = 'none'; // Clear background when returning to home
+            document.body.style.backgroundColor = '#e0f2fe'; // Reset to default background color
+        }
+
+        /**
+         * Shows the game section and hides the homepage.
+         * Sets the active concept array based on the selected mode.
+         * @param {Array} conceptsArray - The array of concepts to use for the game mode.
+         */
+        function startGame(conceptsArray) {
+            activeConcepts = conceptsArray;
+            currentConceptIndex = 0; // Start from the beginning of the selected mode
+            homepage.classList.add('hidden');
+            gameSection.classList.remove('hidden');
+            updateDisplay();
+        }
+
+        /**
+         * Updates the game display with the current concept's information.
+         */
+        function updateDisplay() {
+            const concept = activeConcepts[currentConceptIndex];
+
+            // Set background image for the current concept directly
+            setBackground(concept.imageUrl);
+
+            // Update letter, term, and definition
+            letterDisplay.textContent = concept.letter;
+            termDisplay.textContent = concept.term;
+            definitionTextSpan.textContent = concept.definition;
+
+            // Clear previous options and feedback
+            optionsContainer.innerHTML = '';
+            feedbackMessage.textContent = '';
+            feedbackMessage.className = 'feedback-message'; // Reset classes
+
+            // Show/hide quiz section based on whether there's a question
+            if (concept.question && concept.options && concept.options.length > 0) {
+                quizSection.style.display = 'block';
+                questionTextSpan.textContent = concept.question;
+
+                // Create option buttons
+                concept.options.forEach(option => {
+                    const button = document.createElement('button');
+                    button.textContent = option;
+                    button.classList.add('option-button');
+                    button.addEventListener('click', () => checkAnswer(button, option, concept.answer));
+                    optionsContainer.appendChild(button);
+                });
+            } else {
+                quizSection.style.display = 'none'; // Hide quiz if no question
+            }
+
+            // Update navigation button states
+            prevBtn.disabled = currentConceptIndex === 0;
+            nextBtn.disabled = currentConceptIndex === activeConcepts.length - 1;
+        }
+
+        /**
+         * Checks the selected answer and provides visual feedback.
+         * @param {HTMLButtonElement} selectedButton - The button element that was clicked.
+         * @param {string} selectedOption - The text of the selected option.
+         * @param {string} correctAnswer - The correct answer for the current question.
+         */
+        function checkAnswer(selectedButton, selectedOption, correctAnswer) {
+            // Disable all option buttons after one is selected
+            Array.from(optionsContainer.children).forEach(button => {
+                button.classList.add('disabled');
+                button.disabled = true; // Also disable the button element itself
+            });
+
+            if (selectedOption === correctAnswer) {
+                selectedButton.classList.add('correct');
+                feedbackMessage.textContent = '🥳 Correct! You got it! 🎉';
+                feedbackMessage.classList.add('correct-feedback');
+            } else {
+                selectedButton.classList.add('incorrect');
+                feedbackMessage.textContent = `Oops! Not quite. The correct answer was: "${correctAnswer}". Keep trying! 💪`;
+                feedbackMessage.classList.add('incorrect-feedback');
+
+                // Highlight the correct answer if the user was wrong
+                Array.from(optionsContainer.children).forEach(button => {
+                    if (button.textContent === correctAnswer) {
+                        button.classList.add('correct');
+                    }
+                });
+            }
+        }
+
+        // --- Event Listeners ---
+
+        // Homepage mode selection buttons
+        mode4_7Btn.addEventListener('click', () => startGame(financeConcepts4_7));
+        mode8_12Btn.addEventListener('click', () => startGame(financeConcepts8_12));
+
+        // Game navigation buttons
+        prevBtn.addEventListener('click', () => {
+            if (currentConceptIndex > 0) {
+                currentConceptIndex--;
+                updateDisplay();
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentConceptIndex < activeConcepts.length - 1) {
+                currentConceptIndex++;
+                updateDisplay();
+            }
+        });
+
+        // Back to Home button
+        backHomeBtn.addEventListener('click', showHomepage);
+
+        // TTS buttons
+        listenDefinitionBtn.addEventListener('click', () => {
+            playText(definitionTextSpan.textContent, listenDefinitionBtn);
+        });
+
+        listenQuestionBtn.addEventListener('click', () => {
+            playText(questionTextSpan.textContent, listenQuestionBtn);
+        });
+
+        // Initialize the game by showing the homepage when the window loads
+        window.onload = showHomepage;
+    </script>
+</body>
+</html>
